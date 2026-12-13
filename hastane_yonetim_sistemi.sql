@@ -2,7 +2,6 @@
 -- PostgreSQL database dump
 --
 
-\restrict pG61YeUX891mWa3FCuyG1FLirtkToklBiRfePygy4eNhg7gkwgxaCCQH2woIpGm
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.0
@@ -1995,5 +1994,4 @@ ALTER TABLE ONLY public.yatis
 -- PostgreSQL database dump complete
 --
 
-\unrestrict pG61YeUX891mWa3FCuyG1FLirtkToklBiRfePygy4eNhg7gkwgxaCCQH2woIpGm
 
