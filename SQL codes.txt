@@ -1,0 +1,793 @@
+--**Tablolar olusturma:**
+
+--1- Kisi ve kalitim:
+
+CREATE TABLE "kisi" (
+    "kisi_id" SERIAL,
+    "tc_no" CHAR(11) NOT NULL,
+    "ad" VARCHAR(50) NOT NULL,
+    "soyad" VARCHAR(50) NOT NULL,
+    "cinsiyet" CHAR(1) NOT NULL,
+    "telefon" VARCHAR(20) NOT NULL,
+    "doktor" BOOLEAN NOT NULL DEFAULT FALSE,
+    "hasta" BOOLEAN NOT NULL DEFAULT FALSE,
+    "hemsire" BOOLEAN NOT NULL DEFAULT FALSE,
+    "stajyer" BOOLEAN NOT NULL DEFAULT FALSE,
+
+    CONSTRAINT "kisiPK" PRIMARY KEY("kisi_id"),
+    CONSTRAINT "kisiTcUnique" UNIQUE("tc_no"),
+    CONSTRAINT "kisiTcCheck" CHECK("tc_no" ~ '^[0-9]{11}$'),
+    CONSTRAINT "kisiCinsiyetCheck" CHECK("cinsiyet" IN ('E', 'K'))
+);
+
+CREATE TABLE "doktor" (
+    "kisi_id" INTEGER,
+    "sicil_no" VARCHAR(20) NOT NULL,
+    "unvan" VARCHAR(30) NOT NULL,
+    "bolum_id" INTEGER NOT NULL,
+    "uzmanlik_id" INTEGER NOT NULL,
+    "oda_no" INTEGER NOT NULL,
+
+    CONSTRAINT "doktorPK" PRIMARY KEY("kisi_id"),
+    CONSTRAINT "doktorSicilUnique" UNIQUE("sicil_no"),
+    CONSTRAINT "doktorOdaUnique" UNIQUE("oda_no"),
+    CONSTRAINT "doktorKisiBolumUnique" UNIQUE("kisi_id", "bolum_id")
+);
+
+CREATE TABLE "hasta" (
+    "kisi_id" INTEGER,
+    "kan_grubu" VARCHAR(5) NOT NULL,
+    "sigorta_turu" VARCHAR(30) NOT NULL,
+
+    CONSTRAINT "hastaPK" PRIMARY KEY("kisi_id"),
+    CONSTRAINT "hastaKanGrubuCheck" CHECK(
+        "kan_grubu" IN ('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-')
+    )
+);
+
+CREATE TABLE "hemsire" (
+    "kisi_id" INTEGER,
+    "sicil_no" VARCHAR(20) NOT NULL,
+    "bolum_id" INTEGER NOT NULL,
+    "oda_no" INTEGER NOT NULL,
+
+    CONSTRAINT "hemsirePK" PRIMARY KEY("kisi_id"),
+    CONSTRAINT "hemsireSicilUnique" UNIQUE("sicil_no")
+);
+
+CREATE TABLE "stajyer" (
+    "kisi_id" INTEGER,
+    "sinif" SMALLINT NOT NULL,
+    "universite" VARCHAR(100) NOT NULL,
+
+    CONSTRAINT "stajyerPK" PRIMARY KEY("kisi_id"),
+    CONSTRAINT "stajyerSinifCheck" CHECK("sinif" BETWEEN 1 AND 6)
+);
+
+
+--2- Bolum ve Uzmanlik:
+
+CREATE TABLE "bolum" (
+    "bolum_id" SERIAL,
+    "bolum_kodu" VARCHAR(10) NOT NULL,
+    "bolum_adi" VARCHAR(80) NOT NULL,
+
+    CONSTRAINT "bolumPK" PRIMARY KEY("bolum_id"),
+    CONSTRAINT "bolumKodUnique" UNIQUE("bolum_kodu")
+);
+
+CREATE TABLE "uzmanlik" (
+    "uzmanlik_id" SERIAL,
+    "uzmanlik_kodu" VARCHAR(10) NOT NULL,
+    "uzmanlik_adi" VARCHAR(80) NOT NULL,
+
+    CONSTRAINT "uzmanlikPK" PRIMARY KEY("uzmanlik_id"),
+    CONSTRAINT "uzmanlikKodUnique" UNIQUE("uzmanlik_kodu")
+);
+
+
+--3- Oda ve Kalitim:
+
+CREATE TABLE "oda" (
+    "oda_no" SERIAL,
+    "bolum_id" INTEGER NOT NULL,
+    "kapasite" SMALLINT NOT NULL,
+    "tur" VARCHAR(10) NOT NULL,
+
+    CONSTRAINT "odaPK" PRIMARY KEY("oda_no"),
+    CONSTRAINT "odaKapasiteCheck" CHECK("kapasite" >= 1),
+    CONSTRAINT "odaTurCheck" CHECK("tur" IN ('hasta', 'doktor', 'hemsire')),
+    CONSTRAINT "odaDoktorKapasiteCheck" CHECK("tur" != 'doktor' OR "kapasite" = 1)
+);
+
+CREATE TABLE "hasta_odasi" (
+    "oda_no" INTEGER,
+    "oda_tipi" VARCHAR(15) NOT NULL,
+    "dolu_yatak" SMALLINT NOT NULL DEFAULT 0,
+
+    CONSTRAINT "hastaOdasiPK" PRIMARY KEY("oda_no"),
+    CONSTRAINT "hastaOdasiTipCheck" CHECK(
+        "oda_tipi" IN ('Tek Kişilik', 'Çift Kişilik', 'Yoğun Bakım')
+    ),
+    CONSTRAINT "hastaOdasiDoluYatakCheck" CHECK("dolu_yatak" >= 0)
+);
+
+CREATE TABLE "doktor_odasi" (
+    "oda_no" INTEGER,
+
+    CONSTRAINT "doktorOdasiPK" PRIMARY KEY("oda_no")
+);
+
+CREATE TABLE "hemsire_odasi" (
+    "oda_no" INTEGER,
+
+    CONSTRAINT "hemsireOdasiPK" PRIMARY KEY("oda_no")
+);
+
+
+--4- Randevu, Muayene ve Teshis:
+
+CREATE TABLE "randevu" (
+    "randevu_no" SERIAL,
+    "hasta_id" INTEGER NOT NULL,
+    "doktor_id" INTEGER NOT NULL,
+    "tarih_saat" TIMESTAMP NOT NULL,
+    "durum" VARCHAR(15) NOT NULL DEFAULT 'bekliyor',
+
+    CONSTRAINT "randevuPK" PRIMARY KEY("randevu_no"),
+    CONSTRAINT "randevuDurumCheck" CHECK(
+        "durum" IN ('bekliyor', 'tamamlandi', 'iptal')
+    ),
+    CONSTRAINT "randevuKisiCheck" CHECK("hasta_id" != "doktor_id"),
+    CONSTRAINT "randevuSaatCheck" CHECK(
+        "tarih_saat"::TIME IN (
+            '09:00', '09:30',
+            '10:00', '10:30',
+            '11:00', '11:30',
+            '12:00', '12:30',
+            '13:00', '13:30',
+            '14:00', '14:30',
+            '15:00', '15:30',
+            '16:00', '16:30'
+        )
+    )
+);
+
+CREATE TABLE "muayene" (
+    "muayene_no" SERIAL,
+    "randevu_no" INTEGER NOT NULL,
+    "tarih" DATE NOT NULL,
+    "bulgular" TEXT,
+
+    CONSTRAINT "muayenePK" PRIMARY KEY("muayene_no"),
+    CONSTRAINT "muayeneRandevuUnique" UNIQUE("randevu_no")
+);
+
+CREATE TABLE "teshis" (
+    "teshis_id" SERIAL,
+    "teshis_kodu" VARCHAR(10) NOT NULL,
+    "teshis_adi" VARCHAR(120) NOT NULL,
+    "aciklama" TEXT,
+
+    CONSTRAINT "teshisPK" PRIMARY KEY("teshis_id"),
+    CONSTRAINT "teshisKodUnique" UNIQUE("teshis_kodu")
+);
+
+CREATE TABLE "muayene_teshis" (
+    "muayene_no" INTEGER,
+    "teshis_id" INTEGER,
+
+    CONSTRAINT "muayeneTeshisPK" PRIMARY KEY("muayene_no", "teshis_id")
+);
+
+
+--5- Recete ve Ilac:
+
+CREATE TABLE "ilac" (
+    "ilac_id" SERIAL,
+    "ilac_kodu" VARCHAR(15) NOT NULL,
+    "ilac_adi" VARCHAR(100) NOT NULL,
+    "stok" INTEGER NOT NULL DEFAULT 0,
+
+    CONSTRAINT "ilacPK" PRIMARY KEY("ilac_id"),
+    CONSTRAINT "ilacKodUnique" UNIQUE("ilac_kodu"),
+    CONSTRAINT "ilacStokCheck" CHECK("stok" >= 0)
+);
+
+CREATE TABLE "recete" (
+    "recete_no" SERIAL,
+    "muayene_no" INTEGER NOT NULL,
+    "olusturma_tarihi" DATE NOT NULL DEFAULT CURRENT_DATE,
+
+    CONSTRAINT "recetePK" PRIMARY KEY("recete_no"),
+    CONSTRAINT "receteMuayeneUnique" UNIQUE("muayene_no")
+);
+
+CREATE TABLE "recete_ilac" (
+    "recete_no" INTEGER,
+    "ilac_id" INTEGER,
+    "doz" VARCHAR(50) NOT NULL,
+    "adet" SMALLINT NOT NULL,
+
+    CONSTRAINT "receteIlacPK" PRIMARY KEY("recete_no", "ilac_id"),
+    CONSTRAINT "receteIlacAdetCheck" CHECK("adet" > 0)
+);
+
+
+--6- Hasta Yatis:
+
+CREATE TABLE "yatis" (
+    "yatis_id" SERIAL,
+    "hasta_id" INTEGER NOT NULL,
+    "oda_no" INTEGER NOT NULL,
+    "giris_tarihi" DATE NOT NULL DEFAULT CURRENT_DATE,
+    "cikis_tarihi" DATE,
+
+    CONSTRAINT "yatisPK" PRIMARY KEY("yatis_id"),
+    CONSTRAINT "yatisTarihCheck" CHECK(
+        "cikis_tarihi" IS NULL OR "cikis_tarihi" >= "giris_tarihi"
+    )
+);
+
+
+--7- Staj ve Degerlendirme:
+
+CREATE TABLE "staj_programi" (
+    "staj_id" SERIAL,
+    "ogrenci_id" INTEGER NOT NULL,
+    "bolum_id" INTEGER NOT NULL,
+    "doktor_id" INTEGER NOT NULL,
+    "baslangic_tarihi" DATE NOT NULL,
+    "bitis_tarihi" DATE NOT NULL,
+
+    CONSTRAINT "stajProgramiPK" PRIMARY KEY("staj_id"),
+    CONSTRAINT "stajProgramiTarihCheck" CHECK("bitis_tarihi" >= "baslangic_tarihi"),
+    CONSTRAINT "stajProgramiKisiCheck" CHECK("ogrenci_id" != "doktor_id")
+);
+
+CREATE TABLE "muayene_katilim" (
+    "katilim_id" SERIAL,
+    "staj_id" INTEGER NOT NULL,
+    "muayene_no" INTEGER NOT NULL,
+    "rol" VARCHAR(10) NOT NULL,
+
+    CONSTRAINT "muayeneKatilimPK" PRIMARY KEY("katilim_id"),
+    CONSTRAINT "muayeneKatilimUnique" UNIQUE("staj_id", "muayene_no"),
+    CONSTRAINT "muayeneKatilimRolCheck" CHECK("rol" IN ('gozlemci', 'asistan'))
+);
+
+CREATE TABLE "degerlendirme" (
+    "degerlendirme_no" SERIAL,
+    "staj_id" INTEGER NOT NULL,
+    "puan" SMALLINT NOT NULL,
+    "yorum" TEXT,
+
+    CONSTRAINT "degerlendirmePK" PRIMARY KEY("degerlendirme_no"),
+    CONSTRAINT "degerlendirmeStajUnique" UNIQUE("staj_id"),
+    CONSTRAINT "degerlendirmePuanCheck" CHECK("puan" BETWEEN 0 AND 100)
+);
+
+
+--8- islem_log:
+
+CREATE TABLE "islem_log" (
+    "log_id" SERIAL,
+    "tablo_adi" VARCHAR(50) NOT NULL,
+    "islem_turu" VARCHAR(10) NOT NULL,
+    "kayit_id" INTEGER NOT NULL,
+    "islem_tarihi" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "islemLogPK" PRIMARY KEY("log_id"),
+    CONSTRAINT "islemLogTurCheck" CHECK("islem_turu" IN ('INSERT', 'UPDATE', 'DELETE'))
+);
+
+
+
+
+
+
+
+
+
+
+
+--**iliskiler ve bagintilar kurma**:
+
+--1- kisi ve kalitim:
+ 
+ALTER TABLE "doktor"
+ADD CONSTRAINT "doktorKisiFK"
+FOREIGN KEY("kisi_id")
+REFERENCES "kisi"("kisi_id");
+
+ALTER TABLE "hasta"
+ADD CONSTRAINT "hastaKisiFK"
+FOREIGN KEY("kisi_id")
+REFERENCES "kisi"("kisi_id");
+
+ALTER TABLE "hemsire"
+ADD CONSTRAINT "hemsireKisiFK"
+FOREIGN KEY("kisi_id")
+REFERENCES "kisi"("kisi_id");
+
+ALTER TABLE "stajyer"
+ADD CONSTRAINT "stajyerKisiFK"
+FOREIGN KEY("kisi_id")
+REFERENCES "kisi"("kisi_id");
+
+--2- Doktor, Hemşire, Bölüm ve Uzmanlık:
+
+ALTER TABLE "doktor"
+ADD CONSTRAINT "doktorBolumFK"
+FOREIGN KEY("bolum_id")
+REFERENCES "bolum"("bolum_id");
+
+ALTER TABLE "doktor"
+ADD CONSTRAINT "doktorUzmanlikFK"
+FOREIGN KEY("uzmanlik_id")
+REFERENCES "uzmanlik"("uzmanlik_id");
+
+ALTER TABLE "doktor"
+ADD CONSTRAINT "doktorOdaFK"
+FOREIGN KEY("oda_no")
+REFERENCES "doktor_odasi"("oda_no");
+
+ALTER TABLE "hemsire"
+ADD CONSTRAINT "hemsireBolumFK"
+FOREIGN KEY("bolum_id")
+REFERENCES "bolum"("bolum_id");
+
+ALTER TABLE "hemsire"
+ADD CONSTRAINT "hemsireOdaFK"
+FOREIGN KEY("oda_no")
+REFERENCES "hemsire_odasi"("oda_no");
+
+
+--3- Oda ve Kalıtım:
+
+ALTER TABLE "oda"
+ADD CONSTRAINT "odaBolumFK"
+FOREIGN KEY("bolum_id")
+REFERENCES "bolum"("bolum_id");
+
+ALTER TABLE "hasta_odasi"
+ADD CONSTRAINT "hastaOdasiOdaFK"
+FOREIGN KEY("oda_no")
+REFERENCES "oda"("oda_no");
+
+ALTER TABLE "doktor_odasi"
+ADD CONSTRAINT "doktorOdasiOdaFK"
+FOREIGN KEY("oda_no")
+REFERENCES "oda"("oda_no");
+
+ALTER TABLE "hemsire_odasi"
+ADD CONSTRAINT "hemsireOdasiOdaFK"
+FOREIGN KEY("oda_no")
+REFERENCES "oda"("oda_no");
+
+--4- Randevu, Muayene ve Teşhis:
+
+ALTER TABLE "randevu"
+ADD CONSTRAINT "randevuHastaFK"
+FOREIGN KEY("hasta_id")
+REFERENCES "hasta"("kisi_id");
+
+ALTER TABLE "randevu"
+ADD CONSTRAINT "randevuDoktorFK"
+FOREIGN KEY("doktor_id")
+REFERENCES "doktor"("kisi_id");
+
+ALTER TABLE "muayene"
+ADD CONSTRAINT "muayeneRandevuFK"
+FOREIGN KEY("randevu_no")
+REFERENCES "randevu"("randevu_no");
+
+ALTER TABLE "muayene_teshis"
+ADD CONSTRAINT "muayeneTeshisMuayeneFK"
+FOREIGN KEY("muayene_no")
+REFERENCES "muayene"("muayene_no");
+
+ALTER TABLE "muayene_teshis"
+ADD CONSTRAINT "muayeneTeshisTeshisFK"
+FOREIGN KEY("teshis_id")
+REFERENCES "teshis"("teshis_id");
+
+--5- Reçete ve İlaç:
+
+ALTER TABLE "recete"
+ADD CONSTRAINT "receteMuayeneFK"
+FOREIGN KEY("muayene_no")
+REFERENCES "muayene"("muayene_no");
+
+ALTER TABLE "recete_ilac"
+ADD CONSTRAINT "receteIlacReceteFK"
+FOREIGN KEY("recete_no")
+REFERENCES "recete"("recete_no");
+
+ALTER TABLE "recete_ilac"
+ADD CONSTRAINT "receteIlacIlacFK"
+FOREIGN KEY("ilac_id")
+REFERENCES "ilac"("ilac_id");
+
+--6- Hasta Yatış: 
+
+ALTER TABLE "yatis"
+ADD CONSTRAINT "yatisHastaFK"
+FOREIGN KEY("hasta_id")
+REFERENCES "hasta"("kisi_id");
+
+ALTER TABLE "yatis"
+ADD CONSTRAINT "yatisOdaFK"
+FOREIGN KEY("oda_no")
+REFERENCES "hasta_odasi"("oda_no");
+
+--7- Staj ve Değerlendirme: 
+
+ALTER TABLE "staj_programi"
+ADD CONSTRAINT "stajProgramiOgrenciFK"
+FOREIGN KEY("ogrenci_id")
+REFERENCES "stajyer"("kisi_id");
+
+
+ALTER TABLE "staj_programi"
+ADD CONSTRAINT "stajProgramiBolumFK"
+FOREIGN KEY("bolum_id")
+REFERENCES "bolum"("bolum_id");
+
+ALTER TABLE "staj_programi"
+ADD CONSTRAINT "stajProgramiDoktorFK"
+FOREIGN KEY("doktor_id", "bolum_id")
+REFERENCES "doktor"("kisi_id", "bolum_id");
+
+ALTER TABLE "muayene_katilim"
+ADD CONSTRAINT "muayeneKatilimStajFK"
+FOREIGN KEY("staj_id")
+REFERENCES "staj_programi"("staj_id");
+
+ALTER TABLE "muayene_katilim"
+ADD CONSTRAINT "muayeneKatilimMuayeneFK"
+FOREIGN KEY("muayene_no")
+REFERENCES "muayene"("muayene_no");
+
+ALTER TABLE "degerlendirme"
+ADD CONSTRAINT "degerlendirmeStajFK"
+FOREIGN KEY("staj_id")
+REFERENCES "staj_programi"("staj_id");
+
+
+
+
+
+
+
+
+
+
+
+
+--**İndekslerin Oluşturulması:**
+
+--1- Hastanin ayni anda tek aktif yatisi:
+
+CREATE UNIQUE INDEX "yatisAktifIndex"
+ON "yatis"("hasta_id")
+WHERE "cikis_tarihi" IS NULL;
+
+
+--2- Doktorun ayni saatte tek aktif randevusu:
+
+CREATE UNIQUE INDEX "randevuCakismaIndex"
+ON "randevu"("doktor_id", "tarih_saat")
+WHERE "durum" != 'iptal';
+
+
+
+
+
+
+
+
+
+--**FUNCTION / PROCEDURE — Fonksiyonların Oluşturulması:**
+
+--1- Randevu olusturma:
+
+CREATE OR REPLACE FUNCTION "randevuOlustur"(hastaNo INT, doktorNo INT, tarihSaat TIMESTAMP)
+RETURNS TEXT
+AS
+$$
+DECLARE
+    sayi INT;
+BEGIN
+    SELECT COUNT(*) INTO sayi FROM "randevu"
+    WHERE "doktor_id" = doktorNo AND "tarih_saat" = tarihSaat AND "durum" != 'iptal';
+
+    IF sayi > 0 THEN
+        RETURN 'Doktor bu saatte dolu.';
+    END IF;
+
+    INSERT INTO "randevu"("hasta_id", "doktor_id", "tarih_saat")
+    VALUES (hastaNo, doktorNo, tarihSaat);
+    RETURN 'Randevu olusturuldu.';
+END;
+$$
+LANGUAGE 'plpgsql';
+
+
+--2- Doktorun dolu saatleri:
+
+CREATE OR REPLACE FUNCTION "doktorDoluSaatler"(doktorNo INT, gun DATE)
+RETURNS TABLE(saat TIMESTAMP)
+AS
+$$
+BEGIN
+    RETURN QUERY SELECT "tarih_saat" FROM "randevu"
+                 WHERE "doktor_id" = doktorNo
+                 AND "tarih_saat"::DATE = gun
+                 AND "durum" != 'iptal'
+                 ORDER BY "tarih_saat";
+END;
+$$
+LANGUAGE 'plpgsql';
+
+
+--3- Hasta taburcu etme:
+
+CREATE OR REPLACE FUNCTION "hastaTaburcuEt"(yatisNo INT)
+RETURNS TEXT
+AS
+$$
+BEGIN
+    UPDATE "yatis" SET "cikis_tarihi" = CURRENT_DATE
+    WHERE "yatis_id" = yatisNo AND "cikis_tarihi" IS NULL;
+
+    IF NOT FOUND THEN
+        RETURN 'Aktif yatis kaydi bulunamadi.';
+    END IF;
+
+    RETURN 'Taburcu islemi yapildi.';
+END;
+$$
+LANGUAGE 'plpgsql';
+
+
+--4- Ogrencinin genel basari puani:
+
+CREATE OR REPLACE FUNCTION "ogrenciOrtalama"(ogrenciNo INT)
+RETURNS NUMERIC
+AS
+$$
+DECLARE
+    ortalama NUMERIC;
+BEGIN
+    SELECT AVG("puan") INTO ortalama
+    FROM "degerlendirme", "staj_programi"
+    WHERE "degerlendirme"."staj_id" = "staj_programi"."staj_id"
+    AND "staj_programi"."ogrenci_id" = ogrenciNo;
+
+    RETURN ortalama;
+END;
+$$
+LANGUAGE 'plpgsql';
+
+
+
+
+
+
+
+
+
+
+
+
+
+--**triggers:**
+
+--1- Doktor randevu cakismasi:
+-- Kural: Bir doktora ayni tarih ve saatte birden fazla aktif randevu verilemez.
+
+CREATE OR REPLACE FUNCTION "randevuCakismaKontrol"()
+RETURNS TRIGGER
+AS
+$$
+DECLARE
+    sayi INT;
+BEGIN
+    IF NEW."durum" != 'iptal' THEN
+        SELECT COUNT(*) INTO sayi FROM "randevu"
+        WHERE "doktor_id" = NEW."doktor_id"
+        AND "tarih_saat" = NEW."tarih_saat"
+        AND "durum" != 'iptal'
+        AND "randevu_no" != NEW."randevu_no"; -- kendisi haric
+
+        IF sayi > 0 THEN
+            RAISE EXCEPTION 'Doktorun bu saatte baska bir randevusu var.';
+        END IF;
+    END IF;
+
+    RETURN NEW;
+END;
+$$
+LANGUAGE "plpgsql";
+
+CREATE TRIGGER "randevuCakismaTrigger"
+BEFORE INSERT OR UPDATE ON "randevu"
+FOR EACH ROW EXECUTE FUNCTION "randevuCakismaKontrol"();
+
+
+--2- Ilac stok guncelleme:
+-- Kural: Receteye ilac eklenince stok adet kadar azalir, yetersizse eklenemez.
+
+CREATE OR REPLACE FUNCTION "ilacStokGuncelle"()
+RETURNS TRIGGER
+AS
+$$
+DECLARE
+    mevcut INT;
+BEGIN
+    SELECT "stok" INTO mevcut FROM "ilac" WHERE "ilac_id" = NEW."ilac_id";
+
+    IF mevcut < NEW."adet" THEN
+        RAISE EXCEPTION 'Ilac stogu yetersiz.';
+    END IF;
+
+    UPDATE "ilac" SET "stok" = "stok" - NEW."adet"
+    WHERE "ilac_id" = NEW."ilac_id";
+
+    RETURN NEW;
+END;
+$$
+LANGUAGE "plpgsql";
+
+CREATE TRIGGER "ilacStokTrigger"
+BEFORE INSERT ON "recete_ilac"
+FOR EACH ROW EXECUTE FUNCTION "ilacStokGuncelle"();
+
+
+--3- Yatis ve dolu yatak sayisi:
+-- Kural: Dolu yatak sayisi odanin kapasitesini asamaz.
+-- Kural: Yatista dolu yatak bir artar, taburcu edilince bir azalir.
+
+CREATE OR REPLACE FUNCTION "yatisDoluYatakGuncelle"()
+RETURNS TRIGGER
+AS
+$$
+DECLARE
+    dolu INT;
+    kap INT;
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        IF NEW."cikis_tarihi" IS NULL THEN -- sadece aktif yatis
+            SELECT "dolu_yatak" INTO dolu FROM "hasta_odasi" WHERE "oda_no" = NEW."oda_no";
+            SELECT "kapasite" INTO kap FROM "oda" WHERE "oda_no" = NEW."oda_no";
+
+            IF dolu >= kap THEN
+                RAISE EXCEPTION 'Oda dolu, yatis yapilamaz.';
+            END IF;
+
+            UPDATE "hasta_odasi" SET "dolu_yatak" = "dolu_yatak" + 1
+            WHERE "oda_no" = NEW."oda_no";
+        END IF;
+    ELSE
+        IF OLD."cikis_tarihi" IS NULL AND NEW."cikis_tarihi" IS NOT NULL THEN -- taburcu
+            UPDATE "hasta_odasi" SET "dolu_yatak" = "dolu_yatak" - 1
+            WHERE "oda_no" = OLD."oda_no";
+        END IF;
+    END IF;
+
+    RETURN NEW;
+END;
+$$
+LANGUAGE "plpgsql";
+
+CREATE TRIGGER "yatisTrigger"
+BEFORE INSERT OR UPDATE ON "yatis"
+FOR EACH ROW EXECUTE FUNCTION "yatisDoluYatakGuncelle"();
+
+
+--4- Ogrenci muayene katilimi:
+-- Kural: Bir stajyer ogrenci yalnizca aktif staj programi kapsaminda ve
+--        staj yaptigi bolumde gerceklestirilen muayenelere katilabilir.
+
+CREATE OR REPLACE FUNCTION "katilimKontrol"()
+RETURNS TRIGGER
+AS
+$$
+DECLARE
+    stajBolum INT;
+    stajBaslangic DATE;
+    stajBitis DATE;
+    muayeneTarihi DATE;
+    doktorBolum INT;
+BEGIN
+    SELECT "bolum_id", "baslangic_tarihi", "bitis_tarihi"
+    INTO stajBolum, stajBaslangic, stajBitis
+    FROM "staj_programi" WHERE "staj_id" = NEW."staj_id";
+
+    SELECT "muayene"."tarih", "doktor"."bolum_id"
+    INTO muayeneTarihi, doktorBolum
+    FROM "muayene", "randevu", "doktor"
+    WHERE "muayene"."muayene_no" = NEW."muayene_no"
+    AND "muayene"."randevu_no" = "randevu"."randevu_no"
+    AND "randevu"."doktor_id" = "doktor"."kisi_id";
+
+    IF muayeneTarihi < stajBaslangic OR muayeneTarihi > stajBitis THEN
+        RAISE EXCEPTION 'Staj programi bu muayene tarihinde aktif degil.';
+    END IF;
+
+    IF doktorBolum != stajBolum THEN
+        RAISE EXCEPTION 'Ogrencinin staj bolumu ile muayene bolumu farkli.';
+    END IF;
+
+    RETURN NEW;
+END;
+$$
+LANGUAGE "plpgsql";
+
+CREATE TRIGGER "katilimTrigger"
+BEFORE INSERT ON "muayene_katilim"
+FOR EACH ROW EXECUTE FUNCTION "katilimKontrol"();
+
+
+--5- Randevu islem kaydi:
+-- Kural: Randevular uzerinde yapilan ekleme, silme ve guncelleme islemleri kayit altina alinir.
+
+CREATE OR REPLACE FUNCTION "randevuLogYaz"()
+RETURNS TRIGGER
+AS
+$$
+BEGIN
+    IF TG_OP = 'DELETE' THEN
+        INSERT INTO "islem_log"("tablo_adi", "islem_turu", "kayit_id")
+        VALUES ('randevu', 'DELETE', OLD."randevu_no");
+        RETURN OLD;
+    END IF;
+
+    INSERT INTO "islem_log"("tablo_adi", "islem_turu", "kayit_id")
+    VALUES ('randevu', TG_OP, NEW."randevu_no");
+    RETURN NEW;
+END;
+$$
+LANGUAGE "plpgsql";
+
+CREATE TRIGGER "randevuLogTrigger"
+AFTER INSERT OR UPDATE OR DELETE ON "randevu"
+FOR EACH ROW EXECUTE FUNCTION "randevuLogYaz"();
+
+
+--6- Muayene kontrolu:
+-- Kural: Iptal edilen randevular icin muayene kaydi olusturulamaz.
+-- Kural: Muayene tarihi, ilgili randevunun tarihi ile ayni olmalidir.
+-- Kural: Muayene kaydi olusturulunca randevunun durumu "tamamlandi" olur.
+
+CREATE OR REPLACE FUNCTION "muayeneKontrol"()
+RETURNS TRIGGER
+AS
+$$
+DECLARE
+    randevuDurum VARCHAR(15);
+    randevuTarih DATE;
+BEGIN
+    SELECT "durum", "tarih_saat"::DATE INTO randevuDurum, randevuTarih
+    FROM "randevu" WHERE "randevu_no" = NEW."randevu_no";
+
+    IF randevuDurum = 'iptal' THEN
+        RAISE EXCEPTION 'Iptal edilen randevu icin muayene olusturulamaz.';
+    END IF;
+
+    IF randevuTarih != NEW."tarih" THEN
+        RAISE EXCEPTION 'Muayene tarihi randevu tarihi ile ayni olmali.';
+    END IF;
+
+    UPDATE "randevu" SET "durum" = 'tamamlandi'
+    WHERE "randevu_no" = NEW."randevu_no";
+
+    RETURN NEW;
+END;
+$$
+LANGUAGE "plpgsql";
+
+CREATE TRIGGER "muayeneTrigger"
+BEFORE INSERT ON "muayene"
+FOR EACH ROW EXECUTE FUNCTION "muayeneKontrol"();
