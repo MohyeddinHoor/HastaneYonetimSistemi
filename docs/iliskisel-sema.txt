@@ -1,0 +1,45 @@
+Kisi(kisi_id: SERIAL, tc_no: CHAR(11), ad: VARCHAR(50), soyad: VARCHAR(50), cinsiyet: CHAR(1), telefon: VARCHAR(20), doktor: BOOLEAN, hasta: BOOLEAN, hemsire: BOOLEAN, stajyer: BOOLEAN)
+
+Doktor(kisi_id: INTEGER, sicil_no: VARCHAR(20), unvan: VARCHAR(30), bolum_id: INTEGER, uzmanlik_id: INTEGER, oda_no: INTEGER)
+
+Hasta(kisi_id: INTEGER, kan_grubu: VARCHAR(5), sigorta_turu: VARCHAR(30))
+
+Hemsire(kisi_id: INTEGER, sicil_no: VARCHAR(20), bolum_id: INTEGER, oda_no: INTEGER)
+
+Stajyer(kisi_id: INTEGER, sinif: SMALLINT, universite: VARCHAR(100))
+
+Bolum(bolum_id: SERIAL, bolum_kodu: VARCHAR(10), bolum_adi: VARCHAR(80))
+
+Uzmanlik(uzmanlik_id: SERIAL, uzmanlik_kodu: VARCHAR(10), uzmanlik_adi: VARCHAR(80))
+
+Randevu(randevu_no: SERIAL, hasta_id: INTEGER, doktor_id: INTEGER, tarih_saat: TIMESTAMP, durum: VARCHAR(15))
+
+Muayene(muayene_no: SERIAL, randevu_no: INTEGER, tarih: DATE, bulgular: TEXT)
+
+Teshis(teshis_id: SERIAL, teshis_kodu: VARCHAR(10), teshis_adi: VARCHAR(120), aciklama: TEXT)
+
+Muayene_Teshis(muayene_no: INTEGER, teshis_id: INTEGER)
+
+Ilac(ilac_id: SERIAL, ilac_kodu: VARCHAR(15), ilac_adi: VARCHAR(100), stok: INTEGER)
+
+Recete(recete_no: SERIAL, muayene_no: INTEGER, olusturma_tarihi: DATE)
+
+Recete_Ilac(recete_no: INTEGER, ilac_id: INTEGER, doz: VARCHAR(50), adet: SMALLINT)
+
+Oda(oda_no: SERIAL, bolum_id: INTEGER, kapasite: SMALLINT, tur: VARCHAR(10))
+
+Hasta_Odasi(oda_no: INTEGER, oda_tipi: VARCHAR(15), dolu_yatak: SMALLINT)
+
+Doktor_Odasi(oda_no: INTEGER)
+
+Hemsire_Odasi(oda_no: INTEGER)
+
+Yatis(yatis_id: SERIAL, hasta_id: INTEGER, oda_no: INTEGER, giris_tarihi: DATE, cikis_tarihi: DATE)
+
+Staj_Programi(staj_id: SERIAL, ogrenci_id: INTEGER, bolum_id: INTEGER, doktor_id: INTEGER, baslangic_tarihi: DATE, bitis_tarihi: DATE)
+
+Muayene_Katilim(katilim_id: SERIAL, staj_id: INTEGER, muayene_no: INTEGER, rol: VARCHAR(10))
+
+Degerlendirme(degerlendirme_no: SERIAL, staj_id: INTEGER, puan: SMALLINT, yorum: TEXT)
+
+Islem_Log(log_id: SERIAL, tablo_adi: VARCHAR(50), islem_turu: VARCHAR(10), kayit_id: INTEGER, islem_tarihi: TIMESTAMP)

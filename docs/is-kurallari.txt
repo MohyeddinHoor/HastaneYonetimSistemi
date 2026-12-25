@@ -1,0 +1,257 @@
+# İŞ KURALLARI
+
+## A) VARLIKLAR VE NİTELİKLER
+
+- Sistemde kayıtlı her kişinin kişi numarası, T.C. kimlik numarası, adı, soyadı, cinsiyeti ve telefon numarası ile kişinin doktor, hasta, hemşire ve stajyer öğrenci olup olmadığı bilgileri mevcuttur. Kişiler birbirinden kişi numarası ile ayırt edilir.
+
+- Hastaların kan grubu ve sigorta türü bilgileri mevcuttur.
+
+- Doktorların sicil numarası, unvanı, bölüm numarası, uzmanlık alanı numarası ve doktor odası numarası bilgileri mevcuttur.
+
+- Hemşirelerin sicil numarası, bölüm numarası ve hemşire odası numarası bilgileri mevcuttur.
+
+- Stajyer öğrencilerin sınıfı ve öğrenim gördüğü üniversite bilgileri mevcuttur.
+
+- Hastane bölümlerinin numarası, kodu ve adı bilgileri mevcuttur.
+
+- Uzmanlık alanlarının numarası, kodu ve adı bilgileri mevcuttur.
+
+- Randevuların numarası, tarih ve saati, durumu, hasta numarası ve doktor numarası bilgileri mevcuttur.
+
+- Muayenelerin numarası, tarihi, bulguları ve randevu numarası bilgileri mevcuttur. Muayene bulguları boş bırakılabilir.
+
+- Teşhislerin numarası, kodu, adı ve açıklaması bilgileri mevcuttur. Teşhis açıklaması boş bırakılabilir.
+
+- İlaçların numarası, kodu, adı ve stok miktarı bilgileri mevcuttur.
+
+- Reçetelerin numarası, oluşturulma tarihi ve muayene numarası bilgileri mevcuttur.
+
+- Reçetedeki her ilaç için reçete numarası, ilaç numarası, doz ve adet bilgileri kaydedilir.
+
+- Hastane odalarının numarası, kapasitesi, türü ve bölüm numarası bilgileri mevcuttur. Odalar birbirinden oda numarası ile ayırt edilir.
+
+- Hasta odalarının oda tipi ve dolu yatak sayısı bilgileri mevcuttur.
+
+- Hasta yatışlarının numarası, giriş tarihi, çıkış tarihi, hasta numarası ve hasta odası numarası bilgileri mevcuttur. Henüz taburcu edilmemiş hastaların çıkış tarihi boş bırakılır.
+
+- Staj programlarının numarası, başlangıç tarihi, bitiş tarihi, stajyer öğrenci numarası, bölüm numarası ve sorumlu doktor numarası bilgileri mevcuttur.
+
+- Öğrencilerin muayene katılımlarının numarası, staj programı numarası, muayene numarası ve rolü bilgileri mevcuttur.
+
+- Öğrenci değerlendirmelerinin numarası, puanı, yorumu ve staj programı numarası bilgileri mevcuttur. Değerlendirme yorumu boş bırakılabilir.
+
+- Randevular üzerinde yapılan ekleme, silme ve güncelleme işlemleri otomatik olarak kayıt altına alınır. İşlem kayıtlarının numarası, ilgili tablo adı, işlem türü, ilgili kaydın numarası ve işlem tarihi bilgileri mevcuttur.
+
+## B) İLİŞKİLER
+
+### Kalıtım
+
+- Hastalar, doktorlar, hemşireler ve stajyer öğrenciler birer kişidir. Bir kişi birden fazla role sahip olabilir. Bir kişinin herhangi bir role sahip olmaması da mümkündür.
+
+- Odalar hasta odası, hemşire odası ve doktor odası olmak üzere üç gruba ayrılır. Bir oda yalnızca bir gruba ait olmalı ve bu gruplardan birine ait olmak zorundadır.
+
+### Bölüm ve Uzmanlık
+
+- Bir doktor yalnızca bir bölümde çalışır. Bir bölümde hiçbir doktor çalışmayabileceği gibi bir veya daha fazla doktor da çalışabilir.
+
+- Bir doktor yalnızca bir uzmanlık alanına sahip olur. Bir uzmanlık alanına sahip hiçbir doktor olmayabileceği gibi bir veya daha fazla doktor da olabilir.
+
+- Bir hemşire yalnızca bir bölümde çalışır. Bir bölümde hiçbir hemşire çalışmayabileceği gibi bir veya daha fazla hemşire de çalışabilir.
+
+### Randevu, Muayene ve Teşhis
+
+- Bir hasta hiç randevu almayabileceği gibi bir veya daha fazla randevu da alabilir. Her randevu yalnızca bir hastaya aittir.
+
+- Bir doktorun hiç randevusu olmayabileceği gibi bir veya daha fazla randevusu da olabilir. Her randevu yalnızca bir doktor için oluşturulur.
+
+- Bir randevu sonucunda muayene gerçekleştirilmeyebilir veya en fazla bir muayene gerçekleştirilebilir. Her muayene yalnızca bir randevuya bağlıdır.
+
+- Bir muayenede hiçbir teşhis konulmayabileceği gibi bir veya daha fazla teşhis de konulabilir. Bir teşhis hiçbir muayenede kullanılmamış olabileceği gibi bir veya daha fazla muayenede de kullanılabilir.
+
+### Reçete ve İlaç
+
+- Bir muayene sonucunda reçete yazılmayabilir veya en fazla bir reçete yazılabilir. Her reçete yalnızca bir muayeneye aittir.
+
+- Bir reçetede henüz hiçbir ilaç bulunmayabileceği gibi bir veya daha fazla ilaç da bulunabilir. Bir ilaç hiçbir reçetede yer almayabileceği gibi bir veya daha fazla reçetede de yer alabilir.
+
+### Oda ve Yatış
+
+- Bir oda yalnızca bir bölüme aittir. Bir bölümde hiçbir oda bulunmayabileceği gibi bir veya daha fazla oda da bulunabilir.
+
+- Bir hasta hiç yatış yapmayabileceği gibi farklı tarihlerde bir veya daha fazla yatış da yapabilir. Her yatış kaydı yalnızca bir hastaya aittir.
+
+- Her yatış kaydı yalnızca bir hasta odasına aittir. Bir hasta odasında hiç hasta yatmamış olabileceği gibi odanın kapasitesine bağlı olarak farklı tarihlerde veya aynı anda birden fazla hasta da yatabilir.
+
+- Bir doktor yalnızca bir doktor odasına atanır. Bir doktor odasında hiçbir doktor bulunmayabileceği gibi en fazla bir doktor bulunabilir.
+
+- Bir hemşire yalnızca bir hemşire odasına atanır. Bir hemşire odasında hiçbir hemşire bulunmayabileceği gibi bir veya daha fazla hemşire de bulunabilir.
+
+### Staj ve Değerlendirme
+
+- Bir stajyer öğrenci hiçbir staj programına katılmayabileceği gibi bir veya daha fazla staj programına da katılabilir. Her staj programı yalnızca bir stajyer öğrenciye aittir.
+
+- Her staj programı yalnızca bir bölümde gerçekleştirilir. Bir bölümde hiçbir staj programı gerçekleştirilmeyebileceği gibi bir veya daha fazla staj programı da gerçekleştirilebilir.
+
+- Her staj programından yalnızca bir doktor sorumludur. Bir doktor hiçbir staj programından sorumlu olmayabileceği gibi bir veya daha fazla staj programından da sorumlu olabilir.
+
+- Bir muayeneye hiçbir stajyer öğrenci katılmayabileceği gibi bir veya daha fazla stajyer öğrenci de katılabilir. Bir stajyer öğrenci hiçbir muayeneye katılmayabileceği gibi bir veya daha fazla muayeneye de katılabilir. Bu ilişki, staj programları ve muayene katılım kayıtları üzerinden gerçekleştirilir.
+
+- Bir staj programı için henüz değerlendirme yapılmamış olabilir veya en fazla bir değerlendirme yapılabilir. Her değerlendirme yalnızca bir staj programına aittir.
+
+## C) EK KURALLAR
+
+### Kişi ve Personel
+
+- T.C. kimlik numarası benzersizdir ve 11 rakamdan oluşur.
+
+- Kişilerin cinsiyet bilgisi "E" (Erkek) veya "K" (Kadın) değerlerinden biridir.
+
+- Doktorların sicil numaraları kendi içinde benzersizdir.
+
+- Hemşirelerin sicil numaraları kendi içinde benzersizdir.
+
+- Hastaların kan grubu "A+", "A-", "B+", "B-", "AB+", "AB-", "O+" veya "O-" değerlerinden biridir.
+
+- Stajyer öğrencinin sınıfı 1 ile 6 arasında olmalıdır.
+
+- Bir doktor kendi hastası olamaz. Bir randevunun hasta numarası ile doktor numarası aynı olamaz.
+
+### Bölüm ve Uzmanlık
+
+- Bölüm kodları benzersizdir.
+
+- Uzmanlık alanı kodları benzersizdir.
+
+### Randevu ve Muayene
+
+- Randevu durumu "bekliyor", "tamamlandi" veya "iptal" değerlerinden biridir.
+
+- Yeni oluşturulan randevunun durumu, aksi belirtilmediği sürece "bekliyor" olarak kaydedilir.
+
+- Durumu "iptal" olmayan randevular aktif randevu kabul edilir.
+
+- Bir doktora aynı tarih ve saatte birden fazla aktif randevu verilemez.
+
+- Randevular 30 dakikalık aralıklarla verilir. Doktorların randevu saatleri 09:00 ile 17:00 arasındadır. İlk randevu 09:00'da, son randevu ise 16:30'da başlar.
+
+- İptal edilen randevular için muayene kaydı oluşturulamaz.
+
+- Muayene kaydı oluşturulurken muayene tarihi, ilgili randevunun tarihi ile aynı olmalıdır.
+
+- Muayene kaydı oluşturulduğunda ilgili randevunun durumu otomatik olarak "tamamlandi" olarak güncellenir.
+
+- Teşhis kodları benzersizdir.
+
+### Reçete ve İlaç
+
+- İlaç kodları benzersizdir.
+
+- İlaçların stok miktarı negatif olamaz.
+
+- Yeni kaydedilen bir ilacın stok miktarı, aksi belirtilmediği sürece sıfır olarak belirlenir.
+
+- Reçetedeki ilaç adedi sıfırdan büyük olmalıdır.
+
+- Aynı ilaç bir reçeteye birden fazla kez eklenemez.
+
+- Reçeteye bir ilaç eklendiğinde ilacın stok miktarı reçetedeki adet kadar otomatik olarak azalır.
+
+- Stok miktarı yetersiz olan ilaç reçeteye eklenemez.
+
+- Reçetenin oluşturulma tarihi, aksi belirtilmediği sürece güncel tarih olarak kaydedilir.
+
+### Oda ve Yatış
+
+- Odanın türü "hasta", "doktor" veya "hemsire" değerlerinden biridir.
+
+- Odaların kapasitesi en az 1 olmalıdır.
+
+- Doktor odalarının kapasitesi 1'dir.
+
+- Hasta odalarında dolu yatak sayısı negatif olamaz.
+
+- Yeni oluşturulan hasta odasının dolu yatak sayısı, aksi belirtilmediği sürece sıfır olarak kaydedilir.
+
+- Hasta odasının oda tipi "Tek Kişilik", "Çift Kişilik" veya "Yoğun Bakım" değerlerinden biridir.
+
+- Hasta yatışı yalnızca hasta odalarına yapılabilir. Doktor ve hemşire odalarına hasta yatışı yapılamaz.
+
+- Çıkış tarihi boş olan yatış kaydı aktif yatış kabul edilir.
+
+- Bir hastanın aynı anda en fazla bir aktif yatışı olabilir.
+
+- Hastanın çıkış tarihi giriş tarihinden önce olamaz.
+
+- Yatış kaydının giriş tarihi, aksi belirtilmediği sürece güncel tarih olarak kaydedilir.
+
+- Yeni bir aktif yatış kaydı oluşturulurken hasta odasının dolu yatak sayısı kontrol edilir. Dolu yatak sayısı odanın kapasitesine eşit veya kapasitesinden büyük ise yatış gerçekleştirilemez.
+
+- Aktif bir hasta yatışı gerçekleştirildiğinde hasta odasının dolu yatak sayısı otomatik olarak bir artar.
+
+- Hasta taburcu edildiğinde çıkış tarihi kaydedilir ve hastanın yatmış olduğu odanın dolu yatak sayısı otomatik olarak bir azalır.
+
+- Çıkış tarihi daha önceden belirlenmiş bir yatış kaydı aktif yatış kabul edilmez ve dolu yatak sayısını artırmaz.
+
+### Staj ve Değerlendirme
+
+- Staj bitiş tarihi başlangıç tarihinden önce olamaz.
+
+- Staj programından sorumlu doktor, öğrencinin staj yaptığı bölümde çalışmalıdır.
+
+- Bir doktor, kendisi stajyer öğrenci olarak kayıtlı olsa bile kendi staj programının sorumlusu olamaz.
+
+- Bir staj programı, muayene tarihinin staj başlangıç ve bitiş tarihleri arasında olması durumunda o muayene için aktif kabul edilir. Başlangıç ve bitiş tarihleri bu süreye dâhildir.
+
+- Öğrencinin muayene katılım kaydı oluşturulurken staj programının ilgili muayene tarihinde aktif olup olmadığı kontrol edilir.
+
+- Öğrencinin muayene katılım kaydı oluşturulurken staj yaptığı bölüm ile muayeneyi gerçekleştiren doktorun bölümünün aynı olması gerekir.
+
+- Aynı staj programı aynı muayeneye birden fazla kez kaydedilemez.
+
+- Öğrencilerin muayenedeki rolü "gozlemci" veya "asistan" değerlerinden biridir.
+
+- Öğrenci değerlendirme puanı 0 ile 100 arasında olmalıdır.
+
+- Bir stajyer öğrencinin genel başarı puanı, staj programlarına ait mevcut değerlendirme puanlarının aritmetik ortalamasıdır.
+
+- Henüz değerlendirilmemiş bir öğrencinin genel başarı puanı hesaplanmaz.
+
+### İşlem Kayıtları
+
+- Randevu tablosunda gerçekleştirilen ekleme, güncelleme ve silme işlemleri otomatik olarak işlem kayıtları tablosuna kaydedilir.
+
+- İşlem türü "INSERT", "UPDATE" veya "DELETE" değerlerinden biridir.
+
+- İşlemin gerçekleştirildiği tarih ve saat otomatik olarak kaydedilir.
+
+- Bir randevunun silinmesi, ilgili randevuya ait geçmiş işlem kayıtlarının silinmesine neden olmaz.
+
+### Silme Kuralları
+
+- Muayene kaydı bulunan bir randevu silinemez.
+
+- Reçetesi bulunan bir muayene silinemez.
+
+- Yatış kaydı bulunan bir hasta odası silinemez.
+
+- Staj programı bulunan bir stajyer öğrenci silinemez.
+
+## D) UYGULAMA DÜZEYİNDE KONTROL EDİLMESİ GEREKEN KURALLAR
+
+- Kişinin rol bilgileri, ilgili doktor, hasta, hemşire ve stajyer öğrenci kayıtlarıyla uyumlu olmalıdır.
+
+- Hastane odaları, oda türüne uygun olan alt oda grubuna kaydedilmelidir. Her oda yalnızca bir alt oda grubuna ait olmalıdır.
+
+- Hasta odalarının dolu yatak sayısı hiçbir durumda odanın kapasitesini aşmamalıdır.
+
+- Reçetedeki ilaçların değiştirilmesi veya silinmesi durumunda stok tutarlılığı korunmalıdır.
+
+- Aktif yatış kayıtlarının silinmesi, hastaların odalarının değiştirilmesi veya tamamlanmış yatışların yeniden aktif hâle getirilmesi durumunda dolu yatak sayısının tutarlılığı korunmalıdır.
+
+- Muayene ve randevu bilgilerinin güncellenmesi durumunda muayene tarihi ile randevu tarihi arasındaki uyum korunmalıdır. Muayene kaydı bulunan bir randevu iptal edilmemelidir.
+
+- Muayene katılımı, staj programı veya ilgili muayene bilgileri güncellendiğinde öğrencinin staj tarihi ve bölüm uyumu korunmalıdır.
+
+- Öğrenci değerlendirmeleri, ilgili staj programından sorumlu doktor tarafından yapılmalıdır.
+
+Bu bölümde belirtilen kuralların tamamı mevcut veritabanı kısıtları ve tetikleyiciler tarafından otomatik olarak denetlenmediğinden, gerekli kontrollerin uygulama düzeyinde gerçekleştirilmesi gerekir.

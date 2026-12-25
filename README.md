@@ -1,4 +1,4 @@
-## Hastane ve Staj Yönetim Sistemi
+# Hastane ve Staj Yönetim Sistemi
 
 ## Proje Hakkında
 
@@ -34,19 +34,36 @@ Veritabanı Database-First yaklaşımı ile tasarlanmıştır.
 - 6 tetikleyici
 - Kalıtım ilişkileri
 
+## Veritabanı Dokümantasyonu
+
+Veritabanı tasarımına ait ek dokümanlar `docs` klasöründe yer almaktadır.
+
+- [İlişkisel Şema](docs/iliskisel-sema.txt)
+- [İş Kuralları](docs/is-kurallari.txt)
+
+## Varlık-Bağıntı (ER) Diyagramı
+
+![Varlık-Bağıntı Diyagramı](docs/er-diagram.png)
+
 ## Projenin Çalıştırılması
 
 1. Proje dosyalarını bilgisayarınıza indirin.
 2. PostgreSQL üzerinde `hastane_yonetim_sistemi` adlı bir veritabanı oluşturun.
 3. `hastane_yonetim_sistemi.sql` dosyasını çalıştırın.
-4. `HastaneYonetimSistemi.sln` dosyasını Visual Studio ile açın.
+4. `HastaneYonetimSistemi/HastaneYonetimSistemi.sln` dosyasını Visual Studio ile açın.
 5. Gerekli NuGet paketlerini yükleyin.
 6. Uygulamayı çalıştırarak veritabanı bağlantı bilgilerini girin.
 
 ## Ders Bilgileri
 
-**Ders:** BSM 211 – Veritabanı Yönetim Sistemleri
+- **Üniversite:** Sakarya Üniversitesi
+- **Fakülte:** Bilgisayar ve Bilişim Bilimleri Fakültesi
+- **Bölüm:** Bilgisayar Mühendisliği
+- **Ders:** BSM 211 – Veritabanı Yönetim Sistemleri
 
-**Bölüm:** Bilgisayar Mühendisliği
+## Geliştiriciler
 
-**Üniversite:** Sakarya Üniversitesi
+Bu proje; veritabanı tasarımı, iş kuralları, SQL kodları, C# arayüz geliştirme ve dokümantasyon aşamalarının tamamında iki geliştirici tarafından ortaklaşa hazırlanmıştır.
+
+- [Hamid Hajhamid](https://github.com/Hamid-207)
+- [Mohyeddin Hoor](https://github.com/MohyeddinHoor)
